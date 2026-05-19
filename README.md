@@ -1,6 +1,6 @@
 # mendeleev
 
-A new Flutter project.
+A new periodic table app built with Flutter. The name was borrowed from the father of the periodic table (Dmitri Mendeleev)[https://en.wikipedia.org/wiki/Dmitri_Mendeleev].
 
 ## Getting Started
 
