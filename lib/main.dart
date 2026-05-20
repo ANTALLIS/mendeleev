@@ -16,9 +16,10 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
       // home: const MyHomePage(title: 'Flutter Demo Home Page'),
       // home: ElementPage(element: periodicElements[5]),
-      home: Scaffold(
-        body: Center(child: ElementTile(element: periodicElements[17])),
-      ),
+      // home: Scaffold(
+      //   body: Center(child: ElementTile(element: periodicElements[17])),
+      // ),
+      home: const PeriodicTablePage(),
     );
   }
 }
@@ -36,11 +37,6 @@ class MyHomePage extends StatefulWidget {
   // always marked "final".
 
   final String title;
-
-  final elementMap = {
-    for (final element in periodicElements)
-      {(element.period, element.group): element},
-  };
 
   @override
   State<MyHomePage> createState() => _MyHomePageState();
@@ -137,15 +133,22 @@ class PeriodicElement {
 }
 
 class ElementTile extends StatelessWidget {
-  const ElementTile({required this.element, super.key});
+  const ElementTile({
+    required this.element,
+    required this.width,
+    required this.height,
+    super.key,
+  });
 
   final PeriodicElement element;
+  final double width;
+  final double height;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 70,
-      height: 70,
+      width: width,
+      height: height,
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
         border: Border.all(color: Colors.grey.shade300),
@@ -208,6 +211,59 @@ class ElementPage extends StatelessWidget {
           Text(element.name),
           Text('Atomic Number: ${element.atomicNumber}'),
         ],
+      ),
+    );
+  }
+}
+
+class PeriodicTablePage extends StatelessWidget {
+  const PeriodicTablePage({super.key});
+
+  static const tileSize = 70.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final elementMap = {
+      for (final element in periodicElements)
+        (element.period, element.group): element,
+    };
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Mendeleev')),
+      body: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Column(
+          children: [
+            for (int period = 1; period <= 7; period++)
+              Row(
+                children: [
+                  for (int group = 1; group <= 18; group++)
+                    SizedBox(
+                      width: tileSize,
+                      height: tileSize,
+                      child: switch (elementMap[(period, group)]) {
+                        final element? => GestureDetector(
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => ElementPage(element: element),
+                              ),
+                            );
+                          },
+                          child: ElementTile(
+                            element: element,
+                            width: tileSize,
+                            height: tileSize,
+                          ),
+                        ),
+                        null => const SizedBox(),
+                      },
+                    ),
+                ],
+              ),
+          ],
+        ),
       ),
     );
   }
