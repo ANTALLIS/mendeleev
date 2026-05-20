@@ -19,81 +19,52 @@ class MyApp extends StatelessWidget {
       // home: Scaffold(
       //   body: Center(child: ElementTile(element: periodicElements[17])),
       // ),
-      home: const PeriodicTablePage(),
+      home: const MyHomePage(),
     );
   }
 }
 
 class MyHomePage extends StatefulWidget {
-  MyHomePage({super.key, required this.title});
-
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  final String title;
+  const MyHomePage({super.key});
 
   @override
   State<MyHomePage> createState() => _MyHomePageState();
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
-  PeriodicElement _element = periodicElements[0];
+  PeriodicElement? _selectedElement;
 
-  void _incrementCounter() {
+  void _selectElement(PeriodicElement element) {
     setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _element = periodicElements[_counter];
-      _counter++;
+      _selectedElement = element;
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
-    String elementInfo = "None";
-    if (_element != null) {
-      elementInfo = _element!.name;
-    }
-
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
-      ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: .center,
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        appBar: AppBar(
+          bottom: const TabBar(
+            tabs: [
+              Tab(icon: Icon(Icons.grid_view)),
+              Tab(icon: Icon(Icons.info_outline)),
+            ],
+          ),
+        ),
+        body: TabBarView(
           children: [
-            Text(elementInfo),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
+            PeriodicTablePage(onElementTap: _selectElement),
+            _selectedElement == null
+                ? const Center(
+                    child: Text(
+                      'Unfortunately real life isn\'t Mass Effect\n and there is no element zero (╥﹏╥)',
+                    ),
+                  )
+                : ElementPage(element: _selectedElement!),
           ],
         ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
       ),
     );
   }
@@ -217,7 +188,9 @@ class ElementPage extends StatelessWidget {
 }
 
 class PeriodicTablePage extends StatelessWidget {
-  const PeriodicTablePage({super.key});
+  const PeriodicTablePage({required this.onElementTap, super.key});
+
+  final ValueChanged<PeriodicElement> onElementTap;
 
   static const tileSize = 70.0;
 
@@ -229,7 +202,6 @@ class PeriodicTablePage extends StatelessWidget {
     };
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Mendeleev')),
       body: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Column(
@@ -243,14 +215,7 @@ class PeriodicTablePage extends StatelessWidget {
                       height: tileSize,
                       child: switch (elementMap[(period, group)]) {
                         final element? => GestureDetector(
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => ElementPage(element: element),
-                              ),
-                            );
-                          },
+                          onTap: () => onElementTap(element),
                           child: ElementTile(
                             element: element,
                             width: tileSize,
