@@ -34,37 +34,40 @@ class MyHomePage extends StatefulWidget {
 class _MyHomePageState extends State<MyHomePage> {
   PeriodicElement? _selectedElement;
 
-  void _selectElement(PeriodicElement element) {
-    setState(() {
-      _selectedElement = element;
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
       length: 2,
-      child: Scaffold(
-        appBar: AppBar(
-          bottom: const TabBar(
-            tabs: [
-              Tab(icon: Icon(Icons.grid_view)),
-              Tab(icon: Icon(Icons.info_outline)),
-            ],
-          ),
-        ),
-        body: TabBarView(
-          children: [
-            PeriodicTablePage(onElementTap: _selectElement),
-            _selectedElement == null
-                ? const Center(
-                    child: Text(
-                      'Unfortunately real life isn\'t Mass Effect\n and there is no element zero (╥﹏╥)',
-                    ),
-                  )
-                : ElementPage(element: _selectedElement!),
-          ],
-        ),
+      child: Builder(
+        builder: (context) {
+          void selectElement(PeriodicElement element) {
+            setState(() => _selectedElement = element);
+            DefaultTabController.of(context).animateTo(1);
+          }
+
+          return Scaffold(
+            appBar: AppBar(
+              bottom: const TabBar(
+                tabs: [
+                  Tab(icon: Icon(Icons.grid_view)),
+                  Tab(icon: Icon(Icons.info_outline)),
+                ],
+              ),
+            ),
+            body: TabBarView(
+              children: [
+                PeriodicTablePage(onElementTap: selectElement),
+                _selectedElement == null
+                    ? const Center(
+                        child: Text(
+                          'Unfortunately real life isn\'t Mass Effect\n and there is no element zero (╥﹏╥)',
+                        ),
+                      )
+                    : ElementPage(element: _selectedElement!),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
