@@ -47,7 +47,7 @@ class _MyHomePageState extends State<MyHomePage> {
 
           return Scaffold(
             appBar: AppBar(
-              bottom: const TabBar(
+              title: const TabBar(
                 tabs: [
                   Tab(icon: Icon(Icons.grid_view)),
                   Tab(icon: Icon(Icons.info_outline)),
@@ -181,9 +181,11 @@ class ElementPage extends StatelessWidget {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(element.name),
+          Text(element.name, style: Theme.of(context).textTheme.titleLarge),
           Text('Atomic Number: ${element.atomicNumber}'),
+          Text('Atomic Mass: ${element.atomicMass.toStringAsFixed(4)}'),
         ],
       ),
     );
@@ -204,8 +206,12 @@ class PeriodicTablePage extends StatelessWidget {
         (element.period, element.group): element,
     };
 
+    const lanthaideStartColumn = 1;
+    const actinideStartColumn = 1;
+
     return Scaffold(
       body: SingleChildScrollView(
+        padding: EdgeInsetsGeometry.all(20),
         scrollDirection: Axis.horizontal,
         child: Column(
           children: [
@@ -230,6 +236,49 @@ class PeriodicTablePage extends StatelessWidget {
                     ),
                 ],
               ),
+            // for (int i = 0; i < lanthaideStartColumn; i++)
+            //   const SizedBox(width: tileSize, height: tileSize),
+            const SizedBox(height: 20),
+            Row(
+              children: [
+                for (int i = 0; i < lanthaideStartColumn; i++)
+                  SizedBox(width: tileSize, height: tileSize),
+
+                for (final element in periodicElements.where(
+                  (e) => e.category == ElementCategory.lanthanide,
+                ))
+                  GestureDetector(
+                    onTap: () => onElementTap(element),
+                    child: ElementTile(
+                      element: element,
+                      width: tileSize,
+                      height: tileSize,
+                    ),
+                  ),
+              ],
+            ),
+            Row(
+              children: [
+                for (int i = 0; i < actinideStartColumn; i++)
+                  SizedBox(width: tileSize, height: tileSize),
+
+                for (final element in periodicElements.where(
+                  (e) => e.category == ElementCategory.actinide,
+                ))
+                  GestureDetector(
+                    onTap: () => onElementTap(element),
+                    child: ElementTile(
+                      element: element,
+                      width: tileSize,
+                      height: tileSize,
+                    ),
+                  ),
+              ],
+            ),
+            // for (final element in periodicElements.where(
+            //   (e) => e.category == ElementCategory.lanthanide,
+            // ))
+            //   ElementTile(element: element, width: tileSize, height: tileSize),
           ],
         ),
       ),
